@@ -111,7 +111,7 @@ public class CoursesModel(CourseService courseService, CacheService cache, Confi
       return NotFound();
 
     IsQuiz = action == "quiz";
-    PageTitle = $"{SelectedUnit.Title}{(IsQuiz ? " Revision Quiz" : string.Empty)} - {SelectedCourse.Name} - {SchoolName}";
+    PageTitle = $"{SelectedUnit.Title}{(IsQuiz ? " Revision Quiz" : string.Empty)} - Year {SelectedUnit.YearGroup} - {SelectedCourse.Name} - {SchoolName}";
     MetaDescription = !string.IsNullOrWhiteSpace(SelectedUnit.WhyThis)
       ? SelectedUnit.WhyThis
       : !string.IsNullOrWhiteSpace(SelectedUnit.WhyNow) ? SelectedUnit.WhyNow

@@ -274,7 +274,7 @@ main h2,
     margin-right: 0.8rem;
   }
 
-  & span {
+  & > span {
     position: relative;
     top: -4px;
   }

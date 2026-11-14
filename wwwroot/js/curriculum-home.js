@@ -222,7 +222,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   elements.answer2.addEventListener('click', () => answer(elements.answer2));
   elements.quizBack.addEventListener('click', backToUnit);
   elements.quizRestart.addEventListener('click', () => startQuiz());
-  elements.aiModal.addEventListener('keydown', event => {
+  elements.aiModal?.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
       event.preventDefault();
       elements.aiModal.focus();
@@ -360,7 +360,7 @@ function updatePageMetadata(courseId, unitId, isQuiz = false) {
       : `Explore the ${course.name} curriculum at ${school}, including units and key knowledge.`;
   }
   if (unit) {
-    title = `${unit.title}${isQuiz ? ' Revision Quiz' : ''} - ${course.name} - ${school}`;
+    title = `${unit.title}${isQuiz ? ' Revision Quiz' : ''} - Year ${unit.yearGroup} - ${course.name} - ${school}`;
     description = unit.whyThis?.trim() ? unit.whyThis
       : unit.whyNow?.trim() ? unit.whyNow
       : `Explore Year ${unit.yearGroup} ${unit.title} in the ${course.name} curriculum at ${school}, including key knowledge and revision content.`;
@@ -388,6 +388,29 @@ function updatePageMetadata(courseId, unitId, isQuiz = false) {
   canonical.href = curriculumPage.website + buildCurriculumPath(course?.id, unit?.id);
 
   elements.indexHeading.hidden = !!course;
+
+  let breadcrumbs = document.getElementById('curriculum-breadcrumbs');
+  if (!course || isQuiz) {
+    breadcrumbs?.remove();
+    return;
+  }
+
+  if (!breadcrumbs) {
+    breadcrumbs = document.createElement('script');
+    breadcrumbs.id = 'curriculum-breadcrumbs';
+    breadcrumbs.type = 'application/ld+json';
+    document.head.appendChild(breadcrumbs);
+  }
+  const items = [
+    { name: 'Curriculum', item: curriculumPage.website + coursesRootPath },
+    { name: course.name, item: curriculumPage.website + buildCurriculumPath(course.id) }
+  ];
+  if (unit) items.push({ name: unit.title, item: canonical.href });
+  breadcrumbs.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({ '@type': 'ListItem', position: index + 1, ...item }))
+  });
 }
 
 function renderCourseList() {
