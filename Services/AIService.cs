@@ -43,6 +43,14 @@ public sealed partial class AIService : IDisposable
     ModelName = options.OpenAIModel;
   }
 
+  private static void AddDeveloperInstructions(CreateResponseOptions options, string instructions)
+  {
+    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    var content = ResponseContentPart.CreateInputTextPart(instructions);
+    content.Patch.Set("$.prompt_cache_breakpoint.mode"u8, "explicit");
+    options.InputItems.Add(ResponseItem.CreateDeveloperMessageItem([content]));
+  }
+
   public void Dispose()
   {
     _evaluationSemaphore.Dispose();
@@ -57,7 +65,7 @@ public sealed partial class AIService : IDisposable
     using var tokenReservation = await _tokenBudget.ReserveAsync(16000, cancellationToken);
     var client = _aiClient.GetResponsesClient();
 
-    var systemMessage = """
+    var instructions = """
       You are a meticulous assistant to the user, who is an experienced teacher. They will provide a school assessment in plain text format.
       Your task is to extract the questions in a structured JSON format.
       Please note:
@@ -105,13 +113,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Low },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("assessment", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(userMessage);
     var response = await client.CreateResponseAsync(options, cancellationToken);
 
@@ -226,13 +233,12 @@ public sealed partial class AIService : IDisposable
     {
       var options = new CreateResponseOptions
       {
-        Instructions = generateMessage,
         ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Medium },
         StoredOutputEnabled = false,
         TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("questions", schema, jsonSchemaIsStrict: true) },
         Model = ModelName
       };
-      options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+      AddDeveloperInstructions(options, generateMessage);
       options.InputItems.Add(ResponseItem.CreateUserMessageItem(CreateUserMessage(knowledgeItems)));
       return options;
     }
@@ -250,13 +256,12 @@ public sealed partial class AIService : IDisposable
     {
       var options = new CreateResponseOptions
       {
-        Instructions = improveMessage,
         ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Medium },
         StoredOutputEnabled = false,
         TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("questions", schema, jsonSchemaIsStrict: true) },
         Model = ModelName
       };
-      options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+      AddDeveloperInstructions(options, improveMessage);
       options.InputItems.Add(ResponseItem.CreateUserMessageItem(JsonSerializer.Serialize(new QuestionBank { Questions = questions }, JsonDefaults.CamelCase)));
       var response = await client.CreateResponseAsync(options, cancellationToken);
       var json = response.Value.OutputItems.OfType<MessageResponseItem>().First().Content.First().Text;
@@ -413,7 +418,7 @@ public sealed partial class AIService : IDisposable
       specificInstructions += "\n* If appropriate, base the mark scheme on the success criteria.";
     }
 
-    var systemMessage = $"""
+    var instructions = $"""
     You are an experienced teacher. The user will provide a question from a school assessment.
     Your task is to generate a mark scheme.
     Instructions:
@@ -431,13 +436,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = reasoningEffort },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("markScheme", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(userMessage);
     var response = await client.CreateResponseAsync(options, cancellationToken);
 
@@ -450,7 +454,7 @@ public sealed partial class AIService : IDisposable
     using var tokenReservation = await _tokenBudget.ReserveAsync(20000, cancellationToken);
     var client = _aiClient.GetResponsesClient();
 
-    var systemMessage = """
+    var instructions = """
     You are an experienced secondary school teacher with exceptional pedagogical subject knowledge.
     The user will provide a list of learning outcomes or lesson plans that students will study within a scheme of work. Your task is to identify all the key knowledge from this whole scheme.
     Be mindful that the scheme fits within a wider curriculum, and prior and subsequent knowledge should not be listed. Focus on this specific scheme and its level of challenge.
@@ -507,13 +511,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Medium },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("keyKnowledge", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(userMessage);
     var response = await client.CreateResponseAsync(options, cancellationToken);
 
@@ -531,7 +534,7 @@ public sealed partial class AIService : IDisposable
 
     using var tokenReservation = await _tokenBudget.ReserveAsync(20000, cancellationToken);
     var client = _aiClient.GetResponsesClient();
-    var systemMessage = """
+    var instructions = """
       You are an experienced secondary school teacher with exceptional pedagogical subject knowledge.
       The user will provide the existing key knowledge statements for a unit of work. Your task is to enhance these statements if required to meet the stated expectations. When specific feedback is provided, also incorporate it by adding, removing, or adapting statements as required. Do not make any other changes.
 
@@ -607,13 +610,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.High },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("enhancedKeyKnowledge", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(ResponseItem.CreateUserMessageItem(input.ToString()));
     var response = await client.CreateResponseAsync(options, cancellationToken);
 
@@ -632,7 +634,7 @@ public sealed partial class AIService : IDisposable
     var knowledgeGuidance = course.KeyStage is 4 or 5
       ? " If provided, key knowledge statements are illustrative, not exhaustive. Each unit covers the full demands of the qualification specification for its content. Do not interpret limited or missing key knowledge as limited curriculum coverage."
       : string.Empty;
-    var systemMessage = $"""
+    var instructions = $"""
       You are an experienced secondary school teacher and expert curriculum designer. The user will provide a course and all its units. Your task is to enhance the "Why this?" and "Why now?" statements for every unit.
 
       # Requirements
@@ -698,13 +700,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.High },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("courseRationales", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(ResponseItem.CreateUserMessageItem(input.ToString()));
     var response = await client.CreateResponseAsync(options, cancellationToken);
     var json = response.Value.OutputItems.OfType<MessageResponseItem>().First().Content.First().Text;
@@ -779,7 +780,7 @@ public sealed partial class AIService : IDisposable
     ArgumentNullException.ThrowIfNull(model);
     using var tokenReservation = await _tokenBudget.ReserveAsync(16000, cancellationToken);
     var client = _aiClient.GetResponsesClient();
-    var systemMessage = $"""
+    var instructions = $"""
     You are an experienced secondary school teacher with exceptional pedagogical subject knowledge.
     The user will provide a list of key knowledge for a unit. Your task is to write questions to assess this knowledge. Return these in a structured JSON format.
 
@@ -874,13 +875,12 @@ public sealed partial class AIService : IDisposable
 
     var options = new CreateResponseOptions
     {
-      Instructions = systemMessage,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Medium },
       StoredOutputEnabled = false,
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("questions", schema, jsonSchemaIsStrict: true) },
       Model = ModelName
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, instructions);
     options.InputItems.Add(ResponseItem.CreateUserMessageItem(userMessage));
     var response = await client.CreateResponseAsync(options, cancellationToken);
 

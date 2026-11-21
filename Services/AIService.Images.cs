@@ -158,13 +158,12 @@ public sealed partial class AIService
       """u8.ToArray());
     var options = new CreateResponseOptions
     {
-      Instructions = ImageSceneInstructions,
       Model = ModelName,
       StoredOutputEnabled = false,
       ReasoningOptions = new ResponseReasoningOptions { ReasoningEffortLevel = ResponseReasoningEffortLevel.Medium },
       TextOptions = new ResponseTextOptions { TextFormat = ResponseTextFormat.CreateJsonSchemaFormat("unit_image_scene", schema, jsonSchemaIsStrict: true) }
     };
-    options.Patch.Set("$.prompt_cache_options.mode"u8, "explicit");
+    AddDeveloperInstructions(options, ImageSceneInstructions);
     options.InputItems.Add(ResponseItem.CreateUserMessageItem(JsonSerializer.Serialize(new
     {
       course = course.Name,
