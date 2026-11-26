@@ -290,6 +290,59 @@ main h2,
   font-weight: bold;
 }
 
+.exemptions-page {
+  & .status-error {
+    color: var(--danger);
+  }
+
+  & label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  & .exemption-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
+  & select, & .exemption-add {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--panel-elevated);
+    color: var(--ink-primary);
+    font: inherit;
+  }
+
+  & select {
+    max-inline-size: 18rem;
+    min-width: 0;
+  }
+
+  & .exemption-add {
+    cursor: pointer;
+  }
+
+  & :disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  & ul {
+    padding: 0;
+    margin: 0.75rem 0 0;
+    list-style: none;
+  }
+
+  & li {
+    inline-size: fit-content;
+    padding-block: 0.125rem;
+  }
+}
+
 .course-info {
   margin: 0 0 0.94rem;
   padding: 1rem 1.05rem;

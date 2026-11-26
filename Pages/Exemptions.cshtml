@@ -1,0 +1,51 @@
+@page "/exemptions"
+@using CurriculumPortal
+@model ExemptionsModel
+@inject AppOptions AppOptions
+@{
+  ViewData["Title"] = $"Homework exemptions - {AppOptions.SchoolName}";
+}
+
+@section Head {
+  <link rel="stylesheet" href="/css/curriculum.css" asp-append-version="true" />
+}
+
+<div class="content-page exemptions-page">
+  <main class="active">
+    <h1 class="course-title">Homework exemptions</h1>
+
+    <form method="post" asp-page-handler="Add" aria-label="Add exemption">
+      <label for="student-id">Student</label>
+      <div class="exemption-row">
+        <select id="student-id" name="studentId" required disabled="@(Model.Available.Count == 0)">
+          <option value="">Select a student</option>
+          @foreach (var student in Model.Available)
+          {
+            <option value="@student.Id">@student.Label</option>
+          }
+        </select>
+        <button type="submit" class="exemption-add" disabled="@(Model.Available.Count == 0)">Add</button>
+      </div>
+    </form>
+
+    @if (Model.Error is not null)
+    {
+      <p class="status-error" role="alert">@Model.Error</p>
+    }
+
+    @if (Model.Exempt.Count > 0)
+    {
+      <form method="post" asp-page-handler="Remove" aria-label="Remove exemption">
+        <ul>
+          @foreach (var student in Model.Exempt)
+          {
+            <li class="exemption-row">
+              <button type="submit" class="edit-button material-symbols-outlined" name="studentId" value="@student.Id" aria-label="Remove @student.Label"><span aria-hidden="true">close</span></button>
+              <span>@student.Label</span>
+            </li>
+          }
+        </ul>
+      </form>
+    }
+  </main>
+</div>

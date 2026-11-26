@@ -66,7 +66,7 @@ public class AssignmentAutomationService(
 
         try
         {
-          await IssueBehavioursAsync(today);
+          await IssueBehavioursAsync(today, stoppingToken);
         }
         catch (Exception ex)
         {
@@ -106,15 +106,16 @@ public class AssignmentAutomationService(
     }
   }
 
-  private async Task IssueBehavioursAsync(DateOnly dueDate)
+  private async Task IssueBehavioursAsync(DateOnly dueDate, CancellationToken cancellationToken)
   {
     var students = await assignmentService.GetStudentsWithCompletionAsync(dueDate);
+    var exemptions = await configService.GetExemptionsAsync(cancellationToken);
     var positiveStudents = students
       .Where(o => o.CompletionRate >= options.AssignmentCompletionHighThreshold)
       .GroupBy(o => o.BehaviourCode, StringComparer.OrdinalIgnoreCase)
       .ToDictionary(g => g.Key, g => g.Select(o => o.Student).ToList(), StringComparer.OrdinalIgnoreCase);
     var negativeStudents = students
-      .Where(o => o.CompletionRate < options.AssignmentCompletionLowThreshold && !configService.Exemptions.Contains(o.Student.Id) && !IsExamYearExempt(o.Student, dueDate))
+      .Where(o => o.CompletionRate < options.AssignmentCompletionLowThreshold && !exemptions.Contains(o.Student.Id) && !IsExamYearExempt(o.Student, dueDate))
       .GroupBy(o => o.BehaviourCode, StringComparer.OrdinalIgnoreCase)
       .ToDictionary(g => g.Key, g => g.Select(o => o.Student).ToList(), StringComparer.OrdinalIgnoreCase);
     var issued = await behaviourRecordService.IssueBehavioursAsync(positiveStudents, negativeStudents);

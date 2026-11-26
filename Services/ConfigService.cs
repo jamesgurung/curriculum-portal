@@ -1,4 +1,6 @@
+using Azure;
 using Azure.Storage.Blobs;
+using Azure.Storage.Blobs.Models;
 using CsvHelper;
 using System.Collections.Immutable;
 using System.Globalization;
@@ -21,7 +23,6 @@ public class ConfigService(AppOptions options, BlobServiceClient blobServiceClie
   public IReadOnlyList<User> Students { get; private set; }
   public IReadOnlySet<string> SeniorLeaders { get; private set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
   public IReadOnlyList<Holiday> Holidays { get; private set; } = [];
-  public HashSet<int> Exemptions { get; private set; } = [];
   public IReadOnlyList<ChecklistItemConfig> ChecklistItems { get; private set; } = [];
 
   public Task LoadAsync() => LoadAsync(false);
@@ -40,7 +41,6 @@ public class ConfigService(AppOptions options, BlobServiceClient blobServiceClie
       Students = ParseUsers(await ReadBlobAsync("students.csv"), false);
       SeniorLeaders = ParseEmailList(await ReadBlobAsync("seniorleaders.csv"));
       Holidays = ParseHolidays(await ReadBlobAsync("holidays.csv"));
-      Exemptions = ParseExemptions(await ReadBlobAsync("exemptions.csv"));
       ChecklistItems = ParseChecklistItems(await ReadBlobAsync("checklist.json"));
       UsersByEmail = Teachers.Concat(Students).ToDictionary(o => o.Email, o => o, StringComparer.OrdinalIgnoreCase);
 
@@ -66,10 +66,43 @@ public class ConfigService(AppOptions options, BlobServiceClient blobServiceClie
     await blobClient.UploadAsync(stream, true);
   }
 
-  public async Task<string> ReadBlobAsync(string blobName)
+  public async Task<string> ReadBlobAsync(string blobName, CancellationToken cancellationToken = default)
   {
-    var response = await _configClient.GetBlobClient(blobName).DownloadContentAsync();
+    var response = await _configClient.GetBlobClient(blobName).DownloadContentAsync(cancellationToken);
     return Encoding.UTF8.GetString(response.Value.Content.ToArray());
+  }
+
+  public async Task<IReadOnlySet<int>> GetExemptionsAsync(CancellationToken cancellationToken = default) =>
+    ParseExemptions(await ReadBlobAsync("exemptions.csv", cancellationToken));
+
+  public async Task<bool> TrySetExemptionAsync(int studentId, bool exempt, CancellationToken cancellationToken)
+  {
+    var blob = _configClient.GetBlobClient("exemptions.csv");
+    for (var attempt = 0; attempt < 3; attempt++)
+    {
+      var download = (await blob.DownloadContentAsync(cancellationToken)).Value;
+      var ids = ParseExemptions(download.Content.ToString());
+      if (!(exempt ? ids.Add(studentId) : ids.Remove(studentId))) return true;
+
+      var csv = new StringBuilder().AppendLine("UserId");
+      foreach (var id in ids.Order())
+        csv.AppendLine(id.ToString(CultureInfo.InvariantCulture));
+
+      try
+      {
+        await blob.UploadAsync(BinaryData.FromString(csv.ToString()), new BlobUploadOptions
+        {
+          Conditions = new BlobRequestConditions { IfMatch = download.Details.ETag }
+        }, cancellationToken);
+        return true;
+      }
+      catch (RequestFailedException ex) when (ex.ErrorCode == BlobErrorCode.ConditionNotMet)
+      {
+        // Reapply this edit to the latest CSV if another writer won the race.
+      }
+    }
+
+    return false;
   }
 
   private List<User> ParseUsers(string csv, bool isTeacher)
@@ -139,6 +172,7 @@ public class ConfigService(AppOptions options, BlobServiceClient blobServiceClie
 
   private static HashSet<int> ParseExemptions(string csv)
   {
+    csv = csv.TrimStart('\uFEFF');
     if (string.IsNullOrWhiteSpace(csv)) return [];
 
     using var reader = new StringReader(csv.Trim());
