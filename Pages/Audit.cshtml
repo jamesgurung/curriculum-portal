@@ -216,6 +216,7 @@
 </style>
 </head>
 <body>
+<partial name="_ReportPrint" />
 
 <main class="followup-page">
   <h1 class="followup-page-title">Curriculum Follow-Up</h1>
@@ -299,22 +300,5 @@
     </section>
   }
 </main>
-
-<script>
-  window.PagedConfig = {
-    auto: false
-  };
-</script>
-<script src="/lib/pagedjs/dist/paged.polyfill.js"></script>
-<script>
-  window.addEventListener('load', async () => {
-    try {
-      await document.fonts.ready;
-      await window.PagedPolyfill.preview();
-    } catch (error) {
-      console.error('The curriculum follow-up print layout could not be prepared.', error);
-    }
-  }, { once: true });
-</script>
 </body>
 </html>

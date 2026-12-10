@@ -227,6 +227,7 @@
 </style>
 </head>
 <body>
+<partial name="_ReportPrint" />
 <main class="data-page">
   <h1 class="data-page-title">Course Data Completion</h1>
 
@@ -338,36 +339,5 @@
     </section>
   }
 </main>
-
-<script>
-  window.PagedConfig = {
-    auto: false
-  };
-</script>
-<script src="/lib/pagedjs/dist/paged.polyfill.js"></script>
-<script>
-  class CourseDataTableHeaders extends Paged.Handler {
-    renderNode(node, source) {
-      const table = node.parentElement?.closest('table.data-table[data-split-from]');
-      if (!table || table.tHead) return;
-
-      // Restore the caption, headers and column widths before measuring a continued table.
-      const original = source.parentElement.closest('table');
-      table.prepend(original.querySelector('colgroup').cloneNode(true), original.tHead.cloneNode(true));
-      if (original.caption) table.prepend(original.caption.cloneNode(true));
-    }
-  }
-
-  Paged.registerHandlers(CourseDataTableHeaders);
-
-  window.addEventListener('load', async () => {
-    try {
-      await document.fonts.ready;
-      await window.PagedPolyfill.preview();
-    } catch (error) {
-      console.error('The course data print layout could not be prepared.', error);
-    }
-  }, { once: true });
-</script>
 </body>
 </html>

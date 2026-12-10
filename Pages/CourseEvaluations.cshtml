@@ -99,6 +99,7 @@
   </style>
 </head>
 <body class="evaluation-layout">
+<partial name="_ReportPrint" />
 
 <main class="evaluation-main evaluation-collection active">
   <h1 class="visually-hidden">Course Evaluations</h1>
@@ -117,23 +118,5 @@
     }
   }
 </main>
-
-<script>
-  window.PagedConfig = {
-    auto: false
-  };
-</script>
-<script src="/lib/pagedjs/dist/paged.polyfill.js"></script>
-<script>
-  window.addEventListener('load', async () => {
-    try {
-      await document.fonts.ready;
-      await window.PagedPolyfill.preview();
-      window.print();
-    } catch (error) {
-      console.error('The evaluation print layout could not be prepared.', error);
-    }
-  }, { once: true });
-</script>
 </body>
 </html>

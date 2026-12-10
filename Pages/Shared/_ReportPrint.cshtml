@@ -1,0 +1,52 @@
+@if (Context.Request.Query.ContainsKey("print"))
+{
+  <script>
+    window.PagedConfig = { auto: false };
+
+    window.addEventListener('load', async () => {
+      try {
+        const reportTableSelector = 'table:is(.data-table, .followup-table)';
+        if (document.querySelector(reportTableSelector)) {
+          class ReportTableHeaders extends Paged.Handler {
+            afterOverflowAdded(page) {
+              for (const table of page.querySelectorAll(`${reportTableSelector}[data-split-from]`)) {
+                // Paged.js copies column widths but hides the header on continued tables.
+                const original = this.chunker.source.querySelector(`table[data-ref="${table.dataset.splitFrom}"]`);
+                if (original.caption) table.caption = original.caption.cloneNode(true);
+                table.tHead = original.tHead.cloneNode(true);
+              }
+            }
+          }
+          Paged.registerHandlers(ReportTableHeaders);
+        }
+
+        await document.fonts.ready;
+        await window.PagedPolyfill.preview();
+        window.addEventListener('afterprint', () => window.close(), { once: true });
+        window.print();
+      } catch (error) {
+        console.error('The report print layout could not be prepared.', error);
+        const message = document.createElement('p');
+        message.textContent = 'The print layout could not be prepared. Reload this tab to try again.';
+        document.body.prepend(message);
+      }
+    }, { once: true });
+  </script>
+  <script src="/lib/pagedjs/dist/paged.polyfill.js" defer></script>
+}
+else
+{
+  <style media="print">
+    #print-report { display: none; }
+  </style>
+  <a id="print-report" href="?print" target="_blank" rel="noopener">Print report</a>
+  <script>
+    const printReport = document.getElementById('print-report');
+    window.addEventListener('keydown', event => {
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 'p') {
+        event.preventDefault();
+        if (!event.repeat) printReport.click();
+      }
+    });
+  </script>
+}
