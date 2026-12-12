@@ -1,0 +1,218 @@
+{
+  "version": "3.0",
+  "defaultProvider": "jsdelivr",
+  "libraries": [
+    {
+      "library": "mathjax@4.1.3",
+      "destination": "wwwroot/lib/mathjax/",
+      "files": [
+        "tex-chtml.min.js",
+        "sre/speech-worker.js",
+        "sre/mathmaps/base.json",
+        "sre/mathmaps/en.json",
+        "sre/mathmaps/nemeth.json",
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "@mathjax/mathjax-newcm-font@4.1.3",
+      "destination": "wwwroot/lib/mathjax-newcm-font/",
+      "files": [
+        "chtml/woff2/mjx-ncm-brk.woff2",
+        "chtml/woff2/mjx-ncm-c.woff2",
+        "chtml/woff2/mjx-ncm-ds.woff2",
+        "chtml/woff2/mjx-ncm-em.woff2",
+        "chtml/woff2/mjx-ncm-lo.woff2",
+        "chtml/woff2/mjx-ncm-n.woff2",
+        "chtml/woff2/mjx-ncm-s5.woff2",
+        "chtml/woff2/mjx-ncm-s6.woff2",
+        "chtml/woff2/mjx-ncm-zero.woff2",
+        "package.json"
+      ]
+    },
+    {
+      "library": "sortablejs@1.15.7",
+      "destination": "wwwroot/lib/sortablejs/",
+      "files": [
+        "Sortable.min.js",
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "pagedjs@0.5.0-beta.2",
+      "destination": "wwwroot/lib/pagedjs/",
+      "files": [
+        "dist/paged.polyfill.js",
+        "LICENSE.md"
+      ]
+    },
+    // License files for client assets supplied outside LibMan.
+    {
+      "provider": "filesystem",
+      "library": "https://raw.githubusercontent.com/google/material-design-icons/68e015dbbb6b730b5fe4934e8507cd5a465c8a3d/LICENSE",
+      "destination": "wwwroot/lib/material-symbols/notices/google/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    // License files for bundled dependencies.
+    {
+      "library": "speech-rule-engine@5.0.0-rc.4",
+      "destination": "wwwroot/lib/mathjax/notices/speech-rule-engine/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "mj-context-menu@1.0.0",
+      "destination": "wwwroot/lib/mathjax/notices/mj-context-menu/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "@xmldom/xmldom@0.9.10",
+      "destination": "wwwroot/lib/mathjax/notices/xmldom-xmldom/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "wicked-good-xpath@1.3.0",
+      "destination": "wwwroot/lib/mathjax/notices/wicked-good-xpath/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "webpack@5.106.2",
+      "destination": "wwwroot/lib/mathjax/notices/webpack/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "provider": "filesystem",
+      "library": "https://raw.githubusercontent.com/mathjax/MathJax/4.1.3/LICENSE",
+      "destination": "wwwroot/lib/mathjax-newcm-font/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "provider": "filesystem",
+      "library": "https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt",
+      "destination": "wwwroot/lib/mathjax-newcm-font/",
+      "files": [
+        "GUST-FONT-LICENSE.txt"
+      ]
+    },
+    {
+      "provider": "filesystem",
+      "library": "https://www.latex-project.org/lppl/lppl-1-3c.txt",
+      "destination": "wwwroot/lib/mathjax-newcm-font/",
+      "files": [
+        "lppl-1-3c.txt"
+      ]
+    },
+    {
+      "library": "@babel/helpers@7.28.6",
+      "destination": "wwwroot/lib/sortablejs/notices/babel-helpers/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "rollup@1.32.1",
+      "destination": "wwwroot/lib/sortablejs/notices/rollup/",
+      "files": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "library": "css-tree@1.1.3",
+      "destination": "wwwroot/lib/pagedjs/notices/css-tree/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "mdn-data@2.0.14",
+      "destination": "wwwroot/lib/pagedjs/notices/mdn-data/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "source-map@0.6.1",
+      "destination": "wwwroot/lib/pagedjs/notices/source-map/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "css.escape@1.5.1",
+      "destination": "wwwroot/lib/pagedjs/notices/css.escape/",
+      "files": [
+        "LICENSE-MIT.txt"
+      ]
+    },
+    {
+      "library": "clear-cut@2.0.2",
+      "destination": "wwwroot/lib/pagedjs/notices/clear-cut/",
+      "files": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "library": "event-emitter@0.3.5",
+      "destination": "wwwroot/lib/pagedjs/notices/event-emitter/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "d@1.0.0",
+      "destination": "wwwroot/lib/pagedjs/notices/d/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "es5-ext@0.10.42",
+      "destination": "wwwroot/lib/pagedjs/notices/es5-ext/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "es6-symbol@3.1.1",
+      "destination": "wwwroot/lib/pagedjs/notices/es6-symbol/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "library": "es6-iterator@2.0.3",
+      "destination": "wwwroot/lib/pagedjs/notices/es6-iterator/",
+      "files": [
+        "LICENSE"
+      ]
+    },
+    {
+      "provider": "filesystem",
+      "library": "https://cdn.jsdelivr.net/npm/rollup@3.20.6/LICENSE.md",
+      "destination": "wwwroot/lib/pagedjs/notices/rollup/",
+      "files": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "library": "@rollup/plugin-commonjs@24.1.0",
+      "destination": "wwwroot/lib/pagedjs/notices/rollup-plugin-commonjs/",
+      "files": [
+        "LICENSE"
+      ]
+    }
+  ]
+}

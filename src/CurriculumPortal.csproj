@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AnalysisMode>all</AnalysisMode>
+    <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+    <DockerfilePath>../Dockerfile</DockerfilePath>
+    <ContainerBuildContext>.</ContainerBuildContext>
+    <NoWarn>$(NoWarn);OPENAI001;SCME0001</NoWarn>
+    <UserSecretsId>0d36a42c-04bd-465b-9d7a-b2b6554e5a3c</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- LibMan reports the current manifest's files even on a warm restore. Exclude the
+       SDK glob up front so publishing without rebuilding also ignores stale files. -->
+  <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
+    <Content Remove="wwwroot/lib/**" />
+  </ItemGroup>
+
+  <Target Name="IncludeRestoredClientLibraries" AfterTargets="LibraryManagerRestore" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <_ClientLibrary Include="@(_FilesWritten)" />
+      <_ClientNotice Include="ClientNotices/*.txt" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_ClientNotice)" DestinationFolder="wwwroot/lib/notices/" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="_ClientLibrary" />
+    </Copy>
+    <ItemGroup Condition="'@(_ClientLibrary)' != ''">
+      <Content Include="$([MSBuild]::MakeRelative('$(MSBuildProjectDirectory)', '%(_ClientLibrary.FullPath)'))" ExcludeFromSingleFile="true" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CurriculumPortal.Tests" />
+    <Content Update="**/appsettings.json;**/appsettings.*.json" CopyToPublishDirectory="Never" />
+    <Content Include="../THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToPublishDirectory="PreserveNewest" />
+    <PackageReference Include="Azure.Data.Tables" Version="12.13.0" />
+    <PackageReference Include="Azure.Extensions.AspNetCore.DataProtection.Blobs" Version="1.5.5" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Azure.Storage.Blobs" Version="12.31.0-beta.2" />
+    <PackageReference Include="BromcomEssentials" Version="0.1.0-preview.14" />
+    <PackageReference Include="CsvHelper" Version="34.1.0" />
+    <PackageReference Include="LigerShark.WebOptimizer.Core" Version="3.0.477" />
+    <PackageReference Include="Microsoft.Azure.AppConfiguration.AspNetCore" Version="8.7.0-preview" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Graph.Beta" Version="6.12.0-preview" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.93.0" />
+    <PackageReference Include="Microsoft.Web.LibraryManager.Build" Version="3.0.114" />
+    <PackageReference Include="OpenAI" Version="2.15.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+
+</Project>
+

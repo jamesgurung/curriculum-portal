@@ -8,7 +8,7 @@ Deploy effortlessly to Microsoft Azure.
 
 1. Create a general purpose v2 storage account in [Microsoft Azure](http://portal.azure.com), and within it create:
     - Blob containers: `cache`, `config` and `curriculum`
-    - Tables: `courses`, `units` and `xpledger`
+    - Tables: `assignments`, `courses`, `questions`, `submissions`, `units` and `xpledger`
 
 2. Within the `config` blob container:
 
@@ -20,7 +20,7 @@ Deploy effortlessly to Microsoft Azure.
         Id,Email,FirstName,LastName,TutorGroup,PupilPremium,Classes
         ```
 
-    - Upload a file `teachers.csv` with the following headers.
+    - Upload a file `teachers.csv` with the following headers. Sessions use the `Id` in each roster. Keep it unique within that roster and stable across email changes. Never reassign an ID to another person.
 
         ```csv
         Id,Email,FirstName,LastName,Classes
